@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AREON journey</title>
+<meta name="description" content="Your horse's health history, documents and appointments in one place, shared with the vet, farrier and stable you choose.">
+<link rel="icon" href="assets/logo-horseshoe.webp">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="AREON home"><span class="brand-mark"><img src="assets/logo-horseshoe.webp" alt=""></span>AREON</a>
+  <div class="header-actions">
+    <nav class="nav" aria-label="Main">
+      <a href="about.html">About us</a>
+      <a href="journey.html" aria-current="page">Our journey</a>
+      <a class="pill small" href="index.html#signup">Get early access <b>•</b></a>
+    </nav>
+    <a class="pill small m-only" href="index.html#signup">Early access <b>•</b></a>
+    <details class="menu">
+      <summary aria-label="Menu"><i></i><i></i><i></i></summary>
+      <nav aria-label="Mobile">
+        <a href="index.html#signup">Get early access</a>
+        <a href="about.html">About us</a>
+        <a href="journey.html">Our journey</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main>
+  <section class="journey" id="journey" aria-labelledby="journey-title">
+    <div class="j-head">
+      <h1 id="journey-title">Where Areon is today</h1>
+      <p class="lede" style="margin-top:16px">Step by step, together with the horse people who will use it.</p>
+    </div>
+    <div class="j-stage">
+      <div class="j-track" id="jtrack">
+        <div class="j-ground" aria-hidden="true"></div>
+        <ol class="j-phases">
+          <li class="j-phase done" style="--i:0"><b>Idea</b><small>Summer 2026</small><p>The idea is born in Bern.</p></li>
+          <li class="j-phase done" style="--i:1"><b>Discovery</b><small>Autumn 2026</small><p>Talking with owners, stables, vets and farriers.</p></li>
+          <li class="j-phase done" style="--i:2"><b>Prototype</b><small>Autumn 2026</small><p>The first version of the app, tested in conversations.</p></li>
+          <li class="j-phase now" style="--i:3"><b>Demo</b><small>Now</small><p>We're building the demo. Early access is open.</p><span class="here">We are here</span></li>
+          <li class="j-phase next" style="--i:4"><b>Testing</b><small>Winter 2026/27</small><p>The first horse people try the demo.</p></li>
+          <li class="j-phase later" style="--i:5"><b>Pilots</b><small>2027</small><p>Daily life with selected stables and vets.</p></li>
+          <li class="j-phase later" style="--i:6"><b>Launch</b><small>Later</small><p>Areon for everyone, on web, iPhone and Android.</p></li>
+        </ol>
+      </div>
+      <div class="j-horse" id="jhorse" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="screen intro slim" id="intro" aria-labelledby="join-title">
+    <div class="cluster" aria-hidden="true"><i class="bale b-big"></i><i class="bale b-l"></i><i class="bale b-r"></i><i class="bale b-ll"></i><i class="bale b-rr"></i><i class="bale b-deco"></i></div>
+    <div class="intro-text">
+      <h2 id="join-title">Walk the next step with us</h2>
+      <p>Join the test group and help decide what Areon becomes.</p>
+      <p style="margin-top:18px"><a class="pill" href="index.html#signup">Get early access <b>•</b></a></p>
+    </div>
+  </section>
+
+  <!-- 10 footer -->
+  <section class="foot" aria-label="Footer" style="background:var(--hay)">
+    <div class="heap" aria-hidden="true"><div class="floor"></div><i class="bale brown"></i><i class="bale brown"></i><i class="bale brown"></i><i class="bale brown"></i><i class="bale brown"></i><i class="bale brown"></i></div>
+    <footer class="foot-inner">
+      <span class="word">AREON</span>
+      <div class="nap"><img src="assets/lucky-sleeping.webp" alt="Lucky taking a nap"><small>Lucky is having a nap.<br>See you soon.</small></div>
+      <div class="foot-bar">
+        <span>Made in Bern, Switzerland · <a href="mailto:hello@areon.app">hello@areon.app</a></span>
+        <nav aria-label="Footer"><a href="about.html">About us</a><a href="journey.html">Our journey</a><a href="legal.html">Privacy</a><a href="legal.html#impressum">Impressum</a></nav>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<a class="pill fixed-cta" href="index.html#signup">Get early access <b>•</b></a>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="walker.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
