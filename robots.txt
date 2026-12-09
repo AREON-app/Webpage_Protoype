@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /signups/
+Disallow: /send.php
+
+Sitemap: https://areon.app/sitemap.xml

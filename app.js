@@ -1,5 +1,8 @@
 /* AREON site behaviour: signup form, video, feature dial, audience dome, and scroll animations (GSAP, bundled in assets/vendor). */
 (function () {
+  // Languages (i18n.js): translate the page before anything is measured or animated
+  if (window.AREON_I18N) AREON_I18N.apply();
+  var t = window.AREON_I18N ? AREON_I18N.t : function (s) { return s; };
   // Every page opens at the top (unless a link points to a section like #signup)
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (x) {}
   var toTop = function () { if (!location.hash) window.scrollTo(0, 0); };
@@ -21,9 +24,9 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var err = $("#form-error"), email = form.email.value.trim(), msg = "";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) msg = "Please check your email address.";
-      else if (!form.role.value) msg = "Please choose what describes you best.";
-      else if (!form.consent.checked) msg = "Please tick the box so we can email you when the first demo is ready.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) msg = t("Please check your email address.");
+      else if (!form.role.value) msg = t("Please choose what describes you best.");
+      else if (!form.consent.checked) msg = t("Please tick the box so we can email you when the first demo is ready.");
       err.textContent = msg;
       if (msg) return;
       var body = new URLSearchParams(new FormData(form)).toString();
@@ -31,7 +34,7 @@
       var done = function (saved) {
         btn.disabled = false;
         // On the live website a failed submission is never shown as a success
-        if (!saved && !PREVIEW) { err.textContent = "Sorry, that didn't go through. Please try again, or write to hello@areon.app."; return; }
+        if (!saved && !PREVIEW) { err.textContent = t("Sorry, that didn't go through. Please try again, or write to hello@areon.app."); return; }
         form.hidden = true;
         $("#thanks-email").textContent = email;
         $("#preview-note").hidden = saved;
@@ -43,9 +46,9 @@
       btn.disabled = true;
       try {
         fetch("send.php", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body: body })
-          .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
-          .then(function (d) { done(!!(d && d.ok)); })
-          .catch(function () { done(false); });
+          .then(function (r) { return r.text().then(function (txt) { try { return JSON.parse(txt); } catch (x) { return { ok: false, error: "HTTP " + r.status + ", not JSON: " + txt.slice(0, 200) }; } }); })
+          .then(function (d) { if (!(d && d.ok)) console.warn("AREON sign-up failed:", d && d.error); done(!!(d && d.ok)); })
+          .catch(function (e) { console.warn("AREON sign-up failed:", e); done(false); });
       } catch (x) { done(false); }
     });
   }
@@ -54,7 +57,7 @@
   var copy = $("#copy-link");
   if (copy) copy.addEventListener("click", function () {
     var url = location.href.split("#")[0];
-    try { navigator.clipboard.writeText(url).then(function () { copy.textContent = "Link copied"; }, function () { copy.textContent = url; }); }
+    try { navigator.clipboard.writeText(url).then(function () { copy.textContent = t("Link copied"); }, function () { copy.textContent = url; }); }
     catch (x) { copy.textContent = url; }
   });
 
@@ -64,15 +67,15 @@
     if (VIDEO_FILE) {
       var v = document.createElement("video");
       v.src = VIDEO_FILE; v.controls = true; v.autoplay = true; v.playsInline = true;
-      v.setAttribute("playsinline", ""); v.title = "Meet Lucky";
+      v.setAttribute("playsinline", ""); v.title = t("Meet Lucky");
       $("#video").appendChild(v);
       var p = v.play(); if (p && p.catch) p.catch(function () {});
       return;
     }
-    if (!VIDEO_URL) { $("#video-soon").textContent = "Lucky's film is coming very soon"; return; }
+    if (!VIDEO_URL) { $("#video-soon").textContent = t("Lucky's film is coming very soon"); return; }
     var f = document.createElement("iframe");
     f.src = VIDEO_URL + (VIDEO_URL.indexOf("?") > -1 ? "&" : "?") + "autoplay=1";
-    f.allow = "autoplay; fullscreen; picture-in-picture"; f.title = "Meet Lucky";
+    f.allow = "autoplay; fullscreen; picture-in-picture"; f.title = t("Meet Lucky");
     $("#video").appendChild(f);
   });
 

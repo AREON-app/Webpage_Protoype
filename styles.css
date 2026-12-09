@@ -60,6 +60,18 @@ h1, h2, h3, .display { font-family: var(--display); font-weight: 400; text-trans
 .menu nav { position: absolute; right: 0; top: 54px; width: 200px; padding: 8px; background: var(--cream); border: 1.5px solid var(--ink); border-radius: 18px; display: grid; }
 .menu nav a { padding: 12px 14px; font-weight: 700; text-decoration: none; border-radius: 10px; }
 .menu nav a:hover { background: var(--hay); }
+/* language switch EN · DE · FR (added by i18n.js) */
+.lang-switch { display: inline-flex; align-items: center; border: 1.5px solid currentColor; border-radius: 999px; padding: 2px; gap: 2px; }
+.lang-switch button { font: 800 11px/1 var(--body); letter-spacing: .08em; color: inherit; background: none; border: 0; border-radius: 999px; min-width: 34px; min-height: 30px; padding: 0 8px; cursor: pointer; }
+.lang-switch button:hover { background: rgba(122, 64, 24, .14); }
+.lang-switch button[aria-pressed="true"] { background: var(--brown); color: var(--shoe); }
+.nav .lang-switch { color: var(--brown); }
+.menu nav .lang-switch { justify-self: start; margin: 8px 10px 6px; }
+.menu nav .lang-switch button { min-width: 44px; min-height: 36px; }
+.foot-bar .lang-switch { color: var(--shoe); border-color: rgba(255, 245, 240, .5); }
+.foot-bar .lang-switch button[aria-pressed="true"] { background: var(--shoe); color: var(--brown); }
+.foot-bar .lang-switch button:hover { background: rgba(255, 245, 240, .16); }
+.foot-bar nav { align-items: center; }
 
 /* ---------- pills ---------- */
 .pill { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--brown); color: var(--shoe); font: 800 13px/1 var(--body); letter-spacing: 0.09em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background .2s; }

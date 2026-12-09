@@ -19,7 +19,8 @@ this ZIP, keeping the folders as they are. index.html is the home page.
 
 4. Upload ALL files and folders from the ZIP into that folder:
      index.html, about.html, journey.html, legal.html, 404.html,
-     styles.css, app.js, walker.js, send.php, .htaccess,
+     styles.css, app.js, walker.js, i18n.js, send.php, .htaccess,
+     robots.txt, sitemap.xml,
      assets/ (pictures, fonts, film), signups/ (with its .htaccess)
 
    IMPORTANT: upload the CONTENTS of the unzipped folder, not the folder
@@ -40,6 +41,14 @@ IF THE SITE SAYS "FORBIDDEN" / "ACCESS FORBIDDEN"
     Forbidden-> file permissions: in the File Manager set folders to 755
                 and files to 644.
 
+LANGUAGES
+---------
+- The site speaks English, German and French. The switch EN · DE · FR is in
+  the header, the mobile menu and the footer. The choice is remembered.
+- On a first visit the site follows the browser's language.
+- A link can open a language directly: https://areon.app/?lang=de
+- All German and French texts are in i18n.js, next to the English.
+
 SIGN-UPS
 --------
 - When someone signs up, send.php emails the details to hello@areon.app.
@@ -53,6 +62,43 @@ SIGN-UPS
   that the email arrives (also look in spam the first time).
 - To send sign-ups to another address, change TO_ADDRESS at the top of
   send.php.
+- Each sign-up also says which language the person used, so you know in
+  which language to write to them.
+
+IF A SIGN-UP SAYS "SORRY, THAT DIDN'T GO THROUGH"
+-------------------------------------------------
+Open https://areon.app/send.php?check=1 in your browser (it sends nothing).
+  - Page shows PHP code or "not found": send.php is not in the root
+    folder, or PHP is off. Manager > Web Hosting > PHP: choose PHP 8.x.
+  - mail_function MISSING: ask Infomaniak support to enable PHP mail().
+  - signup_folder_writable NO: in the File Manager, give the folder
+    "signups" the permissions 755 (or 775).
+  - Everything says yes/available but no email arrives: check that the
+    mailbox hello@areon.app really exists at Infomaniak (Manager > Mail),
+    and look in the spam folder. Sign-ups are still saved in
+    signups/signups.csv.
+
+GOOGLE
+------
+1. Go to https://search.google.com/search-console and sign in with the
+   team's Google account.
+2. Add property > "Domain" > type areon.app.
+3. Google shows a TXT record (google-site-verification=...). In the
+   Infomaniak Manager open Domains > areon.app > DNS zone > Add entry >
+   TXT, paste it, save. Back in Google, click Verify (can take an hour).
+4. In Search Console > Sitemaps, enter: sitemap.xml and submit.
+5. Search Console > URL inspection > https://areon.app/ > Request indexing.
+Google usually lists a new site within a few days to two weeks.
+Search Console shows how often the site appears in Google and how many
+people click on it. It does not count all visitors: see VISITOR COUNT.
+
+VISITOR COUNT
+-------------
+The site has no visitor tracking yet, and the privacy policy says so.
+To count visitors we recommend a cookie-free tool (no cookie banner
+needed), for example Plausible (EU-hosted, paid) or GoatCounter (free).
+Once you choose one, its small code line is added to the pages and the
+privacy policy is updated to name it.
 
 BEFORE YOU SHARE THE SITE
 -------------------------
