@@ -1,0 +1,16 @@
+# AREON on Infomaniak (Apache)
+ErrorDocument 404 /404.html
+Options -Indexes
+
+# Lucky's film and pictures can be cached by browsers for a week
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 7 days"
+  ExpiresByType video/mp4 "access plus 7 days"
+  ExpiresByType font/woff2 "access plus 30 days"
+</IfModule>
+
+AddType font/woff2 .woff2
+AddType font/otf .otf
+AddType image/webp .webp

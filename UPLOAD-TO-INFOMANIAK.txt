@@ -1,0 +1,44 @@
+AREON WEBSITE: HOW TO PUT IT ONLINE AT INFOMANIAK
+=================================================
+
+A website is a folder of files, not one single file. Upload everything in
+this ZIP, keeping the folders as they are. index.html is the home page.
+
+1. Unzip this file on your computer.
+   On a Mac, two files start with a dot and may be hidden: ".htaccess" and
+   "signups/.htaccess". Press Cmd + Shift + . in Finder to show them.
+   They must be uploaded too.
+
+2. Open your Infomaniak Manager > Web Hosting > your site (areon.app)
+   and open the File Manager (or connect with an FTP program such as FileZilla).
+
+3. Open the folder your domain points to (usually called "web").
+   Delete any placeholder index file Infomaniak put there.
+
+4. Upload ALL files and folders from the ZIP into that folder:
+     index.html, about.html, journey.html, legal.html, 404.html,
+     styles.css, app.js, walker.js, send.php, .htaccess,
+     assets/ (pictures, fonts, film), signups/ (with its .htaccess)
+
+5. Open https://areon.app in a browser and check the pages.
+
+SIGN-UPS
+--------
+- When someone signs up, send.php emails the details to hello@areon.app.
+  Replying to that email writes straight to the person.
+- The mailbox hello@areon.app must exist at Infomaniak (send.php sends
+  from that address, which Infomaniak requires).
+- Every sign-up is also saved on the server in signups/signups.csv as a
+  backup. That folder cannot be opened from the web. Download the file
+  with the File Manager or FTP when you need the full list.
+- Test it once after uploading: sign up with your own email and check
+  that the email arrives (also look in spam the first time).
+- To send sign-ups to another address, change TO_ADDRESS at the top of
+  send.php.
+
+BEFORE YOU SHARE THE SITE
+-------------------------
+- Write the privacy policy and the Impressum on legal.html: they still
+  show placeholder text in [brackets]. Swiss law requires them because
+  the site collects email addresses.
+- The survey link in the thank-you message is set in app.js (SURVEY_URL).

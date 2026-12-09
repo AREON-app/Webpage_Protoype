@@ -94,6 +94,8 @@ main { position: relative; }
 .cluster { position: absolute; inset: 0; pointer-events: none; }
 .cluster i { position: absolute; left: calc(var(--cx) - var(--r)); top: calc(var(--cy) - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); }
 .cluster .b-big { --cx: 50vw; --cy: 16vw; --r: 20vw; }
+/* the circle behind the problem statement is plain cream, so nothing runs behind the text */
+.h-intro .cluster .b-big { background: var(--cream); }
 .cluster .b-l { --cx: 24vw; --cy: var(--b); --r: 10vw; }
 .cluster .b-r { --cx: 76vw; --cy: var(--b); --r: 10vw; }
 .cluster .b-ll { --cx: 2vw; --cy: var(--b); --r: 12vw; }

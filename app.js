@@ -38,11 +38,14 @@
         $("#thanks").classList.add("on");
         $("#thanks h3").focus();
       };
-      // Works on Netlify (data-netlify form). In a preview the request fails and the thank-you says it was not saved.
+      // send.php emails the sign-up to hello@areon.app (PHP hosting such as Infomaniak).
+      // In a preview there is no PHP: the request fails and the thank-you says it was not saved.
       btn.disabled = true;
       try {
-        fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
-          .then(function (r) { done(r.ok); }).catch(function () { done(false); });
+        fetch("send.php", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body: body })
+          .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+          .then(function (d) { done(!!(d && d.ok)); })
+          .catch(function () { done(false); });
       } catch (x) { done(false); }
     });
   }
@@ -223,14 +226,14 @@
   // Video frame grows in
   if ($(".h-film")) gsap.from(".video", { scale: 0.88, rotate: -2, ease: "none", scrollTrigger: { trigger: ".h-film", start: "top bottom", end: "top 25%", scrub: true } });
 
-  // How it works: the four cards are dealt in, one after another, and settle in their row
+  // How it works: once the section is on screen, the four cards are dealt in one after another and settle in their row
   var how = $("#how");
   if (how) {
-    gsap.from("#how .card", {
-      y: function () { return Math.min(vh() * 0.55, 420); }, rotate: function (i) { return i % 2 ? 12 : -10; }, opacity: 0,
-      ease: "power2.out", stagger: 0.22, duration: 1,
-      scrollTrigger: { trigger: "#how .deck", start: "top 98%", end: "top 55%", scrub: 0.5, invalidateOnRefresh: true }
-    });
+    // The cards are hidden first; a scroll-linked timeline deals them in once the section is on screen
+    var cards = $$("#how .card");
+    gsap.set(cards, { y: function () { return Math.min(vh() * 0.55, 420); }, rotate: function (i) { return i % 2 ? 12 : -10; }, opacity: 0 });
+    var deal = gsap.timeline({ scrollTrigger: { trigger: "#how .deck", start: "top 82%", end: "top 32%", scrub: 0.5 } });
+    cards.forEach(function (c, i) { deal.to(c, { y: 0, rotate: 0, opacity: 1, ease: "power2.out", duration: 1 }, i * 0.22); });
   }
 
   // The care your horse deserves: pinned; the horseshoe rolls along the dome and the audience changes with it
