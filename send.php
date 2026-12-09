@@ -6,10 +6,16 @@
  * so no sign-up is lost if an email goes missing.
  * Answers with JSON: {"ok": true} or {"ok": false, "error": "..."}.
  *
+ * Email goes out through the Infomaniak mail server, logged in as the mailbox in
+ * signups/mail-config.php (put the mailbox password there). If that file has no password,
+ * PHP's own mail() is used, which Infomaniak often turns off.
+ *
  * Self-check: open https://areon.app/send.php?check=1 in a browser.
- * It shows whether PHP, email sending and the sign-up list work on this server. It sends nothing.
+ * It shows whether PHP, the mail login and the sign-up list work on this server. It sends nothing.
  * Works with PHP 7.0 and newer.
  */
+// Warnings must never be printed into the answer (the website reads it as JSON)
+ini_set('display_errors', '0');
 
 define('TO_ADDRESS',   'hello@areon.app');   // where sign-ups are sent
 define('FROM_ADDRESS', 'hello@areon.app');   // must be a real mailbox on your own domain at Infomaniak
@@ -51,13 +57,66 @@ function field($key, $max = 200) {
 
 $dir  = __DIR__ . '/signups';
 $file = $dir . '/signups.csv';
+$SMTP = is_file($dir . '/mail-config.php') ? (include $dir . '/mail-config.php') : array();
+$useSmtp = is_array($SMTP) && !empty($SMTP['host']) && !empty($SMTP['user']) && isset($SMTP['pass']) && $SMTP['pass'] !== '';
+
+/* Send one email through an SMTP server (SSL, port 465), logged in with the mailbox.
+   With $test = true it only logs in and stops. Returns true, or the server's reason as text. */
+function smtp_send($cfg, $to, $subject, $body, $replyTo, $test = false) {
+    $port = isset($cfg['port']) ? (int) $cfg['port'] : 465;
+    $fp = @stream_socket_client('ssl://' . $cfg['host'] . ':' . $port, $errno, $errstr, 15);
+    if (!$fp) return 'cannot connect to ' . $cfg['host'] . ':' . $port . ' (' . $errstr . ')';
+    stream_set_timeout($fp, 15);
+    $talk = function ($line, $expect) use ($fp) {
+        if ($line !== null) fwrite($fp, $line . "\r\n");
+        $answer = '';
+        while (($l = fgets($fp, 515)) !== false) { $answer .= $l; if (strlen($l) < 4 || $l[3] === ' ') break; }
+        if ((int) substr($answer, 0, 3) !== $expect) throw new Exception(trim($answer) !== '' ? trim($answer) : 'no answer from the mail server');
+    };
+    try {
+        $talk(null, 220);
+        $talk('EHLO areon.app', 250);
+        $talk('AUTH LOGIN', 334);
+        $talk(base64_encode($cfg['user']), 334);
+        try { $talk(base64_encode($cfg['pass']), 235); }
+        catch (Exception $e) { throw new Exception('login refused: check the mailbox and password in signups/mail-config.php'); }
+        if (!$test) {
+            $from = $cfg['user'];
+            $talk('MAIL FROM:<' . $from . '>', 250);
+            $talk('RCPT TO:<' . $to . '>', 250);
+            $talk('DATA', 354);
+            $host = substr(strrchr($from, '@'), 1);
+            $msg = implode("\r\n", array(
+                'Date: ' . date('r'),
+                'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . $host . '>',
+                'From: AREON website <' . $from . '>',
+                'To: <' . $to . '>',
+                'Reply-To: <' . $replyTo . '>',
+                'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=',
+                'MIME-Version: 1.0',
+                'Content-Type: text/plain; charset=UTF-8',
+                'Content-Transfer-Encoding: base64',
+            )) . "\r\n\r\n" . rtrim(chunk_split(base64_encode(str_replace("\n", "\r\n", $body)), 76, "\r\n")) . "\r\n.";
+            $talk($msg, 250);
+        }
+        try { $talk('QUIT', 221); } catch (Exception $e) {}
+        fclose($fp);
+        return true;
+    } catch (Exception $e) {
+        fclose($fp);
+        return $e->getMessage();
+    }
+}
 
 /* ---------- self-check ---------- */
 if (isset($_GET['check'])) {
     $writable = (is_dir($dir) || @mkdir($dir, 0750, true)) && is_writable($dir);
     reply(200, true, '', array(
         'php_version'            => PHP_VERSION,
-        'mail_function'          => function_exists('mail') ? 'available' : 'MISSING: ask Infomaniak to enable PHP mail()',
+        'email_login'            => $useSmtp
+            ? (($r = smtp_send($SMTP, '', '', '', '', true)) === true ? 'works (' . $SMTP['user'] . ')' : 'FAILED: ' . $r)
+            : 'NOT SET UP: put the password of ' . (isset($SMTP['user']) ? $SMTP['user'] : 'the mailbox') . ' in signups/mail-config.php',
+        'php_mail_function'      => function_exists('mail') ? 'available (only used without email login)' : 'off at this hosting (fine when email_login works)',
         'signup_folder_writable' => $writable ? 'yes' : 'NO: set the "signups" folder permissions to 755 (or 775)',
         'signups_saved_so_far'   => is_file($file) ? max(0, count(file($file)) - 1) : 0,
         'sends_to'               => TO_ADDRESS,
@@ -97,11 +156,11 @@ if (is_dir($dir) || @mkdir($dir, 0750, true)) {
     $fh = @fopen($file, 'ab');
     if ($fh) {
         if (flock($fh, LOCK_EX)) {
-            if ($isNew) fputcsv($fh, array('time', 'email', 'role', 'horses', 'heard_from', 'consent', 'language'));
+            if ($isNew) fputcsv($fh, array('time', 'email', 'role', 'horses', 'heard_from', 'consent', 'language'), ',', '"', '\\');
             $row = array($when, $email, $role, $horses, $heard, 'yes', $lang);
             // a leading = + - @ would make spreadsheets run it as a formula
             foreach ($row as $i => $v) { if (preg_match('/^[=+\-@]/', $v)) $row[$i] = "'" . $v; }
-            $saved = fputcsv($fh, $row) !== false;
+            $saved = fputcsv($fh, $row, ',', '"', '\\') !== false;
             flock($fh, LOCK_UN);
         }
         fclose($fh);
@@ -110,17 +169,19 @@ if (is_dir($dir) || @mkdir($dir, 0750, true)) {
 
 // 2. Email the team
 $mailed = false;
-if (function_exists('mail')) {
-    $subject = 'New early-access sign-up: ' . $role;
-    $body = "Someone joined the AREON early-access list.\n\n"
-          . "Email:      $email\n"
-          . "I am a:     $role\n"
-          . "Horses:     " . ($horses !== '' ? $horses : '–') . "\n"
-          . "Heard from: " . ($heard !== '' ? $heard : '–') . "\n"
-          . "Language:   " . $LANGS[$lang] . " (write to them in this language)\n"
-          . "Consent:    yes, email them when the first demo is ready, plus a few updates\n"
-          . "Time:       $when (Zurich)\n\n"
-          . "Reply to this email to write to them directly.\n";
+$subject = 'New early-access sign-up: ' . $role;
+$body = "Someone joined the AREON early-access list.\n\n"
+      . "Email:      $email\n"
+      . "I am a:     $role\n"
+      . "Horses:     " . ($horses !== '' ? $horses : '–') . "\n"
+      . "Heard from: " . ($heard !== '' ? $heard : '–') . "\n"
+      . "Language:   " . $LANGS[$lang] . " (write to them in this language)\n"
+      . "Consent:    yes, email them when the first demo is ready, plus a few updates\n"
+      . "Time:       $when (Zurich)\n\n"
+      . "Reply to this email to write to them directly.\n";
+if ($useSmtp) {
+    $mailed = smtp_send($SMTP, TO_ADDRESS, $subject, $body, $email) === true;
+} elseif (function_exists('mail')) {
     $headers = implode("\r\n", array(
         'From: AREON website <' . FROM_ADDRESS . '>',
         'Reply-To: ' . $email,

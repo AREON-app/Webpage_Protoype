@@ -46,7 +46,7 @@
       btn.disabled = true;
       try {
         fetch("send.php", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body: body })
-          .then(function (r) { return r.text().then(function (txt) { try { return JSON.parse(txt); } catch (x) { return { ok: false, error: "HTTP " + r.status + ", not JSON: " + txt.slice(0, 200) }; } }); })
+          .then(function (r) { return r.text().then(function (txt) { try { return JSON.parse(txt.slice(txt.indexOf("{"))); } catch (x) { return { ok: false, error: "HTTP " + r.status + ", not JSON: " + txt.slice(0, 200) }; } }); })
           .then(function (d) { if (!(d && d.ok)) console.warn("AREON sign-up failed:", d && d.error); done(!!(d && d.ok)); })
           .catch(function (e) { console.warn("AREON sign-up failed:", e); done(false); });
       } catch (x) { done(false); }

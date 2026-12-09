@@ -51,6 +51,13 @@ LANGUAGES
 
 SIGN-UPS
 --------
+- ONE-TIME SETUP: Infomaniak turns off PHP's own email function, so the
+  site logs in to the hello@areon.app mailbox to send the sign-up emails.
+  In the File Manager open signups/mail-config.php, put the password of
+  the hello@areon.app mailbox between the quotes after 'pass' =>, save.
+  Then open https://areon.app/send.php?check=1 : "email_login" must say
+  "works". Never upload this file again later (the password would be
+  replaced by an empty one), and never send the password by email or chat.
 - When someone signs up, send.php emails the details to hello@areon.app.
   Replying to that email writes straight to the person.
 - The mailbox hello@areon.app must exist at Infomaniak (send.php sends
