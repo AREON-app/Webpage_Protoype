@@ -12,7 +12,9 @@ this ZIP, keeping the folders as they are. index.html is the home page.
 2. Open your Infomaniak Manager > Web Hosting > your site (areon.app)
    and open the File Manager (or connect with an FTP program such as FileZilla).
 
-3. Open the folder your domain points to (usually called "web").
+3. Open the folder your domain points to. To be sure which one it is:
+   Manager > Web Hosting > your site > settings: look for "root folder"
+   (often /sites/areon.app on newer hostings, /web on older ones).
    Delete any placeholder index file Infomaniak put there.
 
 4. Upload ALL files and folders from the ZIP into that folder:
@@ -20,7 +22,23 @@ this ZIP, keeping the folders as they are. index.html is the home page.
      styles.css, app.js, walker.js, send.php, .htaccess,
      assets/ (pictures, fonts, film), signups/ (with its .htaccess)
 
+   IMPORTANT: upload the CONTENTS of the unzipped folder, not the folder
+   itself and not the ZIP. index.html must sit directly in the root
+   folder, next to styles.css, NOT inside a sub-folder such as
+   "AREON_website_for_Infomaniak/".
+
 5. Open https://areon.app in a browser and check the pages.
+
+IF THE SITE SAYS "FORBIDDEN" / "ACCESS FORBIDDEN"
+------------------------------------------------
+- Almost always: index.html is not directly in the root folder (it is in
+  a sub-folder, or the ZIP was uploaded without unzipping). Move all the
+  files up into the root folder.
+- Test: open https://areon.app/index.html
+    loads    -> files are fine, only the start page setting is wrong
+    404      -> the files are in the wrong folder (see step 3)
+    Forbidden-> file permissions: in the File Manager set folders to 755
+                and files to 644.
 
 SIGN-UPS
 --------
@@ -38,7 +56,10 @@ SIGN-UPS
 
 BEFORE YOU SHARE THE SITE
 -------------------------
-- Write the privacy policy and the Impressum on legal.html: they still
-  show placeholder text in [brackets]. Swiss law requires them because
+- Fill in the blanks in [brackets] on legal.html (company or team name,
+  address, responsible person, UID if registered, how long you keep
+  sign-ups). Swiss law requires a privacy policy and an Impressum because
   the site collects email addresses.
+- Turn on the free SSL certificate (Let's Encrypt) for areon.app in the
+  Manager, so the site opens with https://. The privacy policy says so.
 - The survey link in the thank-you message is set in app.js (SURVEY_URL).
