@@ -6,6 +6,8 @@
   toTop();
   window.addEventListener("load", function () { toTop(); setTimeout(toTop, 60); });
   window.addEventListener("pageshow", toTop);
+  // Preview copies (a local file, localhost, or a Claude preview) cannot save sign-ups; the live website can.
+  var PREVIEW = location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0)|claude|anthropic/.test(location.hostname);
   var SURVEY_URL = "https://forms.cloud.microsoft/e/cVs30w2R4T";
   // Lucky's film, kept with the site. To use Vimeo or YouTube instead, clear VIDEO_FILE and paste the embed link in VIDEO_URL.
   var VIDEO_FILE = "assets/lucky-film.mp4";
@@ -21,18 +23,23 @@
       var err = $("#form-error"), email = form.email.value.trim(), msg = "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) msg = "Please check your email address.";
       else if (!form.role.value) msg = "Please choose what describes you best.";
-      else if (!form.consent.checked) msg = "Please tick the box so we may email you the demo.";
+      else if (!form.consent.checked) msg = "Please tick the box so we can email you when the first demo is ready.";
       err.textContent = msg;
       if (msg) return;
       var body = new URLSearchParams(new FormData(form)).toString();
+      var btn = form.querySelector('button[type="submit"]');
       var done = function (saved) {
+        btn.disabled = false;
+        // On the live website a failed submission is never shown as a success
+        if (!saved && !PREVIEW) { err.textContent = "Sorry, that didn't go through. Please try again, or write to hello@areon.app."; return; }
         form.hidden = true;
         $("#thanks-email").textContent = email;
         $("#preview-note").hidden = saved;
         $("#thanks").classList.add("on");
         $("#thanks h3").focus();
       };
-      // Works on Netlify (data-netlify form). Anywhere else the request fails and the page says so.
+      // Works on Netlify (data-netlify form). In a preview the request fails and the thank-you says it was not saved.
+      btn.disabled = true;
       try {
         fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
           .then(function (r) { done(r.ok); }).catch(function () { done(false); });
@@ -75,7 +82,6 @@
     $$(".dial-texts > div").forEach(function (el, k) { el.classList.toggle("on", k === i); });
     $$(".wheel-arm span").forEach(function (el, k) { el.classList.toggle("on", k === i); });
     $$(".dial-dots i").forEach(function (el, k) { el.classList.toggle("on", k === i); });
-    var n = $("#dial-num"); if (n) n.textContent = "0" + (i + 1);
   }
 
   /* ---------- the care your horse deserves (scroll-driven) ---------- */
@@ -161,7 +167,7 @@
   gsap.from(".page-top h1, .page-top .lede, .page-top .window, .j-head", { y: 40, opacity: 0, duration: 0.9, stagger: 0.1, ease: "power3.out" });
 
   // The problem statement rises with the bales
-  if ($(".h-intro")) gsap.from(".h-intro .intro-text, .h-intro .about-dot", { y: 60, ease: "none", scrollTrigger: { trigger: "#intro", start: "top bottom", end: "top 30%", scrub: true } });
+  if ($(".h-intro")) gsap.from(".h-intro .intro-text", { y: 60, ease: "none", scrollTrigger: { trigger: "#intro", start: "top bottom", end: "top 30%", scrub: true } });
   else gsap.from(".intro-text, .about-dot", { y: 80, ease: "none", scrollTrigger: { trigger: "#intro", start: "top bottom", end: "top 25%", scrub: true } });
 
   // Every hay bale rolls a little while it passes the screen
@@ -201,13 +207,15 @@
   // What Areon does: pinned for a short stretch; the wheel turns and every part changes together
   if (dial) {
     var wheel = $(".wheel");
-    gsap.from(".dial-stage", { scale: 0.7, ease: "none", scrollTrigger: { trigger: dial, start: "top bottom", end: "top top", scrub: true } });
+    // pin it centred on screen, never under the menu bar
+    var dialTop = function () { var hb = ($(".site-header") || dial).getBoundingClientRect().bottom + 10; return Math.round(Math.max(hb, (vh() - dial.offsetHeight) / 2)); };
+    gsap.from(".dial-stage", { scale: 0.7, ease: "none", scrollTrigger: { trigger: dial, start: "top bottom", end: function () { return "top " + dialTop() + "px"; }, scrub: true } });
     var dialUpdate = function (s) {
       wheel.style.setProperty("--arm", (14 - 28 * s.progress).toFixed(2) + "deg");
       setFeature(Math.min(3, Math.floor(s.progress * 4)));
     };
     ScrollTrigger.create({
-      trigger: dial, start: "top top", end: function () { return "+=" + Math.round(vh() * 1.6); },
+      trigger: dial, start: function () { return "top " + dialTop() + "px"; }, end: function () { return "+=" + Math.round(vh() * 1.3); },
       pin: true, anticipatePin: 1, invalidateOnRefresh: true, onUpdate: dialUpdate, onRefresh: dialUpdate
     });
   }
@@ -221,7 +229,7 @@
     gsap.from("#how .card", {
       y: function () { return Math.min(vh() * 0.55, 420); }, rotate: function (i) { return i % 2 ? 12 : -10; }, opacity: 0,
       ease: "power2.out", stagger: 0.22, duration: 1,
-      scrollTrigger: { trigger: "#how .deck", start: "top 96%", end: "top 38%", scrub: 0.5, invalidateOnRefresh: true }
+      scrollTrigger: { trigger: "#how .deck", start: "top 98%", end: "top 55%", scrub: 0.5, invalidateOnRefresh: true }
     });
   }
 
@@ -229,7 +237,7 @@
   if (care) {
     var careUpdate = function (s) { placeRoller(s.progress); setRole(Math.min(2, Math.floor(s.progress * 3))); };
     careST = ScrollTrigger.create({
-      trigger: care, start: "top top", end: function () { return "+=" + Math.round(vh() * 1.3); },
+      trigger: care, start: "top top", end: function () { return "+=" + Math.round(vh() * 1.05); },
       pin: true, anticipatePin: 1, invalidateOnRefresh: true, onUpdate: careUpdate, onRefresh: careUpdate
     });
   }
